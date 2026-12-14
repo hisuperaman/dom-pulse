@@ -10,6 +10,8 @@
   let activeHref = null;   // URL `active` was computed for
   let observer = null;
   const lastClick = new WeakMap(); // element -> timestamp of last click
+  const loggedSkip = new WeakSet(); // elements whose skip reason was logged
+  const TAG = '[DOM Pulse]';
   let unreported = 0;
   let reportTimer = 0;
 
@@ -36,21 +38,34 @@
       }
       if (!re.test(activeHref)) continue;
       active.push({
+        name: r.name || r.selector,
         selector: r.selector.trim(),
         text: (r.text || '').trim().toLowerCase(),
         cooldown: Math.max(0, Number(r.cooldown) || 0),
       });
     }
+    if (active.length) {
+      console.info(TAG, 'watching this page with rules:', active.map((r) => r.name));
+    } else if (enabled && rules.some((r) => r.enabled)) {
+      console.info(TAG, 'no rule matches this URL:', activeHref);
+    }
+  }
+
+  function skip(el, why) {
+    if (loggedSkip.has(el)) return;
+    loggedSkip.add(el);
+    console.info(TAG, 'matched but not clicked (' + why + '):', el);
   }
 
   function tryClick(el, rule, now) {
-    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
-    if (rule.text && !el.textContent.toLowerCase().includes(rule.text)) return;
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return skip(el, 'disabled');
+    if (rule.text && !el.textContent.toLowerCase().includes(rule.text)) return skip(el, 'text does not contain "' + rule.text + '"');
     const last = lastClick.get(el);
     if (last !== undefined && now - last < rule.cooldown) return;
     lastClick.set(el, now);
     el.click();
     unreported++;
+    console.info(TAG, 'clicked (' + rule.name + '):', el);
   }
 
   // Check an element itself, its ancestors (closest) and its subtree.

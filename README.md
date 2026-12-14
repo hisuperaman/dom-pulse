@@ -45,3 +45,13 @@ use selector `button.worker-primary-button` and text `Accept Post`.
 
 - Disabled buttons (`disabled` or `aria-disabled="true"`) are skipped. They're clicked as soon as they become enabled.
 - Only the top-level page is watched, not iframes.
+
+## Troubleshooting
+
+Open DevTools (F12) → **Console** on the target page and filter by `DOM Pulse`:
+
+- `watching this page with rules: …` means the rule is active here.
+- `no rule matches this URL` means you should fix the **Page URL** pattern.
+- `clicked …` means the button was clicked. If nothing happened after that, the site may show a confirm dialog (add a rule for that button too) or may have rejected the action.
+- `matched but not clicked (…)` gives the reason, such as disabled or a text mismatch.
+- No `DOM Pulse` lines at all means the extension isn't running: reload it in `chrome://extensions`, then refresh the page.
