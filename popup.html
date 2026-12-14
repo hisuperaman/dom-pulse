@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>DOM Pulse</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="icons/icon32.png" alt="">
+    <h1>DOM Pulse</h1>
+    <label class="switch" title="Enable / disable everything">
+      <input type="checkbox" id="enabled">
+      <span></span>
+    </label>
+  </header>
+
+  <div id="rules"></div>
+  <p id="empty">No rules yet. Add one for the current page.</p>
+
+  <button id="add" type="button">+ Add rule for this site</button>
+
+  <template id="rule-tpl">
+    <div class="rule">
+      <div class="row head">
+        <label class="switch small"><input type="checkbox" data-k="enabled"><span></span></label>
+        <input data-k="name" placeholder="Rule name">
+        <button class="del" type="button" title="Delete rule">✕</button>
+      </div>
+      <label>Page URL <small>(* = wildcard, empty = all pages)</small>
+        <input data-k="url" placeholder="https://example.com/*">
+      </label>
+      <label>CSS selector of elements to click
+        <input data-k="selector" placeholder="button.worker-primary-button">
+      </label>
+      <div class="row">
+        <label class="grow">Text contains <small>(optional)</small>
+          <input data-k="text" placeholder="Accept Post">
+        </label>
+        <label class="cool">Cooldown ms
+          <input data-k="cooldown" type="number" min="0" step="50">
+        </label>
+      </div>
+      <div class="err"></div>
+    </div>
+  </template>
+
+  <script src="popup.js"></script>
+</body>
+</html>
